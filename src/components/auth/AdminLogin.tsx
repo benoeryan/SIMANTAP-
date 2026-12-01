@@ -25,10 +25,19 @@ import { ForgotPasswordModal } from './ForgotPasswordModal';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 
 export const AdminLogin: React.FC = () => {
-  const { loginWithEmail, loginWithGoogle, setDemoSession } = useAuth();
+  const { user, logout, loginWithEmail, loginWithGoogle, setDemoSession } = useAuth();
   const { setAdminPortalCategoryMode, adminPortalCategoryMode, setActiveTab, lang } = useApp();
   const isJa = lang === 'ja';
   const navigate = useNavigate();
+
+  const handleReturnToLandingPage = async () => {
+    if (user) {
+      try {
+        await logout();
+      } catch (err) {}
+    }
+    navigate('/login');
+  };
 
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -107,7 +116,7 @@ export const AdminLogin: React.FC = () => {
       <div className="absolute top-4 left-4 z-20">
         <button
           type="button"
-          onClick={() => navigate('/')}
+          onClick={handleReturnToLandingPage}
           className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900/80 hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition border border-slate-700 shadow-md cursor-pointer"
         >
           <ArrowRight className="w-4 h-4 rotate-180 text-amber-400" />
@@ -534,7 +543,7 @@ export const AdminLogin: React.FC = () => {
             </p>
             <button
               type="button"
-              onClick={() => navigate('/')}
+              onClick={handleReturnToLandingPage}
               className="w-full p-2 bg-slate-200 hover:bg-slate-300 text-slate-900 rounded-xl text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
             >
               <ArrowRight className="w-3.5 h-3.5 rotate-180 text-amber-700" />

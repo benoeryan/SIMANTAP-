@@ -30,10 +30,19 @@ import { ForgotPasswordModal } from './ForgotPasswordModal';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 
 export const MitraLogin: React.FC = () => {
-  const { loginWithEmail, setDemoSession } = useAuth();
+  const { user, logout, loginWithEmail, setDemoSession } = useAuth();
   const { masterSettings, updateMasterSettings, lang } = useApp();
   const isJa = lang === 'ja';
   const navigate = useNavigate();
+
+  const handleReturnToLandingPage = async () => {
+    if (user) {
+      try {
+        await logout();
+      } catch (err) {}
+    }
+    navigate('/login');
+  };
 
   // Mode: 'LOGIN' or 'REGISTER'
   const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
@@ -204,7 +213,7 @@ export const MitraLogin: React.FC = () => {
       <div className="absolute top-4 left-4 z-20">
         <button
           type="button"
-          onClick={() => navigate('/')}
+          onClick={handleReturnToLandingPage}
           className="flex items-center gap-1.5 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition border border-white/20 shadow-md cursor-pointer"
         >
           <ArrowRight className="w-4 h-4 rotate-180 text-amber-400" />
@@ -602,7 +611,7 @@ export const MitraLogin: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => navigate('/')}
+                onClick={handleReturnToLandingPage}
                 className="w-full p-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-slate-800 font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <ArrowRight className="w-3.5 h-3.5 rotate-180 text-amber-600" />

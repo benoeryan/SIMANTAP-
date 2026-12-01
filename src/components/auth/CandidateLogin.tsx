@@ -24,9 +24,19 @@ import {
 import { ForgotPasswordModal } from './ForgotPasswordModal';
 
 export const CandidateLogin: React.FC = () => {
-  const { loginWithEmail, registerSiswa, loginWithGoogle, setDemoSession } = useAuth();
+  const { user, logout, loginWithEmail, registerSiswa, loginWithGoogle, setDemoSession } = useAuth();
   const { students, setSelectedStudentId } = useApp();
   const navigate = useNavigate();
+
+  const handleReturnToLandingPage = async () => {
+    if (user) {
+      try {
+        await logout();
+      } catch (err) {}
+    }
+    setShowLoginModal(false);
+    navigate('/login');
+  };
 
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
