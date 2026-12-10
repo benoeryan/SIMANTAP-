@@ -7,6 +7,7 @@ import { isSuperAdminUser, canUserAccessModule } from '../utils/authUtils';
 import { useNavigate } from 'react-router-dom';
 import { AccountSettingsModal } from './auth/AccountSettingsModal';
 import { LanguageSwitcher } from './common/LanguageSwitcher';
+import { GlobalQuickSearchModal } from './common/GlobalQuickSearchModal';
 import {
   Building2,
   UserCheck,
@@ -70,6 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
   const navigate = useNavigate();
   const [internalSidebarOpen, setInternalSidebarOpen] = useState(false);
   const [accountSettingsOpen, setAccountSettingsOpen] = useState(false);
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
 
   const sidebarOpen = propSidebarOpen !== undefined ? propSidebarOpen : internalSidebarOpen;
   const setSidebarOpen = propSetSidebarOpen || setInternalSidebarOpen;
@@ -197,6 +199,18 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Language Switcher */}
             <LanguageSwitcher variant="pill" className="shrink-0" />
+
+            {/* Global Quick Search Button */}
+            <button
+              type="button"
+              onClick={() => setGlobalSearchOpen(true)}
+              className="bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold px-3 py-1.5 rounded-xl border border-purple-300 transition shadow-2xs flex items-center space-x-1.5 cursor-pointer shrink-0"
+              title="Pencarian Cepat Global (Global Quick Search)"
+            >
+              <Search className="w-3.5 h-3.5 text-purple-700" />
+              <span className="hidden xs:inline">{lang === 'ja' ? '全体検索' : 'Cari Global'}</span>
+            </button>
+            <GlobalQuickSearchModal isOpen={globalSearchOpen} onClose={() => setGlobalSearchOpen(false)} />
 
             {/* User Profile, Account Settings & Logout */}
             {user && (

@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { AccountSettingsModal } from '../auth/AccountSettingsModal';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
+import { GlobalQuickSearchModal } from '../common/GlobalQuickSearchModal';
 import {
   Sparkles,
   Building2,
@@ -13,7 +14,8 @@ import {
   ShieldCheck,
   Globe2,
   Layers,
-  Menu
+  Menu,
+  Search
 } from 'lucide-react';
 
 export const Admin2Header: React.FC = () => {
@@ -21,6 +23,7 @@ export const Admin2Header: React.FC = () => {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
   const [accountSettingsOpen, setAccountSettingsOpen] = useState(false);
+  const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -65,9 +68,21 @@ export const Admin2Header: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Area: Language Switcher & User Profile */}
+          {/* Right Area: Language Switcher, Global Search & User Profile */}
           <div className="flex items-center space-x-2 shrink-0">
             <LanguageSwitcher variant="pill" />
+
+            {/* Global Quick Search Button */}
+            <button
+              type="button"
+              onClick={() => setGlobalSearchOpen(true)}
+              className="bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold px-3 py-1.5 rounded-xl border border-purple-300 transition shadow-2xs flex items-center space-x-1.5 cursor-pointer shrink-0"
+              title="Pencarian Cepat Global (Global Quick Search)"
+            >
+              <Search className="w-3.5 h-3.5 text-purple-700" />
+              <span className="hidden xs:inline">{lang === 'ja' ? '全体検索' : 'Cari Global'}</span>
+            </button>
+            <GlobalQuickSearchModal isOpen={globalSearchOpen} onClose={() => setGlobalSearchOpen(false)} />
 
             {/* User Profile & Account Settings & Logout */}
             {user && (
