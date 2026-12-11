@@ -16,7 +16,8 @@ import {
   Sliders,
   ExternalLink,
   Check,
-  Megaphone
+  Megaphone,
+  X
 } from 'lucide-react';
 
 interface SuperAdminPortalSwitcherProps {
@@ -39,6 +40,15 @@ export const SuperAdminPortalSwitcher: React.FC<SuperAdminPortalSwitcherProps> =
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [studentDropdownOpen, setStudentDropdownOpen] = useState(false);
+  const [copyLinksModalOpen, setCopyLinksModalOpen] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const handleCopyLink = (key: string, path: string) => {
+    const fullUrl = `${window.location.origin}${path}`;
+    navigator.clipboard.writeText(fullUrl);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2500);
+  };
 
   const isSuperAdmin = isSuperAdminUser(user, masterSettings?.adminUsers);
 
@@ -383,8 +393,91 @@ export const SuperAdminPortalSwitcher: React.FC<SuperAdminPortalSwitcherProps> =
               )}
             </div>
           )}
+          {/* Button: Salin Link Portal */}
+          <button
+            type="button"
+            onClick={() => setCopyLinksModalOpen(true)}
+            className="bg-slate-800/80 hover:bg-slate-700 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl font-bold text-xs flex items-center space-x-1.5 cursor-pointer transition shadow-2xs"
+            title="Salin Tautan Login Khusus untuk Masing-masing Portal"
+          >
+            <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
+            <span>{lang === 'ja' ? 'リンク共有' : '🔗 Salin Link Portal'}</span>
+          </button>
         </div>
       </div>
+
+      {/* Modal: Copy Portal Login Links */}
+      {copyLinksModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-amber-500/40 text-white space-y-4 animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center space-x-2">
+                <ExternalLink className="w-5 h-5 text-amber-400" />
+                <h3 className="text-base font-black text-amber-300">
+                  {lang === 'ja' ? '各ポータル専用ログインリンク共有' : 'Link Login Khusus Masing-masing Portal'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCopyLinksModalOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-white rounded-lg bg-slate-800 transition cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-300 leading-relaxed">
+              {lang === 'ja'
+                ? '各ポータル専用のクリーンなログインリンクです。ボタンをクリックしてコピーし、それぞれのユーザーや Mitra に共有できます。'
+                : 'Salin tautan di bawah ini untuk dibagikan langsung kepada pengguna/mitra/siswa yang bersangkutan (hanya menampilkan form login tanpa menu administrasi lain).'}
+            </p>
+
+            <div className="space-y-3">
+              {[
+                { key: 'siswa', label: '🎓 Portal Siswa / Kandidat', path: '/login/siswa', color: 'border-blue-500/40 bg-blue-950/40' },
+                { key: 'admin1', label: '🏛️ Admin Siswa (SIM-SB)', path: '/login/admin-siswa', color: 'border-emerald-500/40 bg-emerald-950/40' },
+                { key: 'admin2', label: '⚡ Admin Doc (CV-Portal)', path: '/login/admin-doc', color: 'border-purple-500/40 bg-purple-950/40' },
+                { key: 'mitra', label: '🤝 Portal Mitra LPK', path: '/login/mitra', color: 'border-teal-500/40 bg-teal-950/40' }
+              ].map((item) => {
+                const fullUrl = `${window.location.origin}${item.path}`;
+                const isCopied = copiedKey === item.key;
+                return (
+                  <div key={item.key} className={`p-3 rounded-xl border ${item.color} space-y-1.5 shadow-xs`}>
+                    <div className="text-xs font-bold text-white flex items-center justify-between">
+                      <span>{item.label}</span>
+                      <span className="text-[10px] text-slate-400 font-mono">Standalone Login</span>
+                    </div>
+                    <div className="flex items-center space-x-2 bg-slate-950/80 p-2 rounded-lg border border-slate-800">
+                      <input
+                        type="text"
+                        readOnly
+                        value={fullUrl}
+                        className="w-full bg-transparent text-[11px] font-mono text-amber-300 focus:outline-none truncate"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleCopyLink(item.key, item.path)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center space-x-1 shrink-0 cursor-pointer ${
+                          isCopied ? 'bg-emerald-600 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                        }`}
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" />
+                            <span>Tersalin!</span>
+                          </>
+                        ) : (
+                          <span>Salin Link</span>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

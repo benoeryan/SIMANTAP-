@@ -56,6 +56,10 @@ export function App() {
             <Routes>
             {/* Public Auth Routes */}
             <Route path="/login" element={<CandidateLogin />} />
+            <Route path="/login/siswa" element={<CandidateLogin />} />
+            <Route path="/login/admin-siswa" element={<AdminLogin />} />
+            <Route path="/login/admin-doc" element={<AdminLogin />} />
+            <Route path="/login/mitra" element={<MitraLogin />} />
             <Route path="/admin-login" element={<AdminLogin />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/mitra-login" element={<MitraLogin />} />
