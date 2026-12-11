@@ -434,10 +434,11 @@ export const SuperAdminPortalSwitcher: React.FC<SuperAdminPortalSwitcherProps> =
 
             <div className="space-y-3">
               {[
-                { key: 'siswa', label: '🎓 Portal Siswa / Kandidat', path: '/login/siswa', color: 'border-blue-500/40 bg-blue-950/40' },
-                { key: 'admin1', label: '🏛️ Admin Siswa (SIM-SB)', path: '/login/admin-siswa', color: 'border-emerald-500/40 bg-emerald-950/40' },
-                { key: 'admin2', label: '⚡ Admin Doc (CV-Portal)', path: '/login/admin-doc', color: 'border-purple-500/40 bg-purple-950/40' },
-                { key: 'mitra', label: '🤝 Portal Mitra LPK', path: '/login/mitra', color: 'border-teal-500/40 bg-teal-950/40' }
+                { key: 'siswa', label: '🎓 Portal Siswa / Kandidat', path: '/login', color: 'border-blue-500/40 bg-blue-950/40' },
+                { key: 'admin1', label: '🏛️ Admin Siswa (SIM-SB IJEF)', path: '/admin/login', color: 'border-emerald-500/40 bg-emerald-950/40' },
+                { key: 'admin2', label: '⚡ Admin Doc (CV-Portal Japan)', path: '/admin/login', color: 'border-purple-500/40 bg-purple-950/40' },
+                { key: 'marketing', label: '📢 Portal Marketing & Intake CRM', path: '/admin/login', color: 'border-orange-500/40 bg-orange-950/40' },
+                { key: 'mitra', label: '🤝 Portal Mitra LPK & Kumiai', path: '/mitra/login', color: 'border-teal-500/40 bg-teal-950/40' }
               ].map((item) => {
                 const fullUrl = `${window.location.origin}${item.path}`;
                 const isCopied = copiedKey === item.key;
