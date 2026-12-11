@@ -161,20 +161,15 @@ export const CandidateLogin: React.FC = () => {
               </p>
             </div>
 
-            {/* Form & Demo Accounts */}
-          {/* Error Alert */}
-          {errorMsg && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start space-x-2 text-xs text-rose-800">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
+            {/* Error Alert */}
+            {errorMsg && (
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start space-x-2 text-xs text-rose-800">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
 
-
-            </div>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
             {isRegister && (
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
