@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { INITIAL_MITRA_ORGANIZATIONS } from '../../data/seedData';
 import {
   Building2,
@@ -34,6 +34,7 @@ export const MitraLogin: React.FC = () => {
   const { masterSettings, updateMasterSettings, lang } = useApp();
   const isJa = lang === 'ja';
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleReturnToLandingPage = async () => {
     if (user) {
@@ -298,16 +299,17 @@ export const MitraLogin: React.FC = () => {
                 )}
 
                 {/* Quick 1-Click Demo Buttons for Mitra Organizations */}
-                <div className="p-4 bg-gradient-to-br from-purple-50 to-indigo-50 border border-purple-200 rounded-2xl space-y-3">
-                  <div className="flex items-center justify-between text-xs text-purple-950 font-black">
-                    <span className="flex items-center space-x-1.5">
-                      <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span>{isJa ? 'デモ提携先クイックログイン (1-Click):' : 'Masuk Cepat Akun Mitra Demo (1-Click):'}</span>
-                    </span>
-                    <span className="text-[10px] bg-purple-200 text-purple-900 px-2 py-0.5 rounded-full uppercase font-bold">
-                      {isJa ? '提携先' : 'Akses Mitra'}
-                    </span>
-                  </div>
+                {location.pathname !== '/login/mitra' && (
+                  <div className="p-4 bg-gradient-to-br from-purple-50 to-indigo-50 border border-purple-200 rounded-2xl space-y-3">
+                    <div className="flex items-center justify-between text-xs text-purple-950 font-black">
+                      <span className="flex items-center space-x-1.5">
+                        <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+                        <span>{isJa ? 'デモ提携先クイックログイン (1-Click):' : 'Masuk Cepat Akun Mitra Demo (1-Click):'}</span>
+                      </span>
+                      <span className="text-[10px] bg-purple-200 text-purple-900 px-2 py-0.5 rounded-full uppercase font-bold">
+                        {isJa ? '提携先' : 'Akses Mitra'}
+                      </span>
+                    </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                     {/* Mitra 1 */}
@@ -351,6 +353,7 @@ export const MitraLogin: React.FC = () => {
                     </button>
                   </div>
                 </div>
+                )}
 
                 {/* Standard Login Form */}
                 <form onSubmit={handleSubmit} className="space-y-4">

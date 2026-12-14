@@ -434,6 +434,7 @@ export const SuperAdminPortalSwitcher: React.FC<SuperAdminPortalSwitcherProps> =
 
             <div className="space-y-3">
               {[
+                { key: 'marketing', label: '📢 Portal Marketing & CRM', path: '/login/marketing', color: 'border-orange-500/40 bg-orange-950/40' },
                 { key: 'siswa', label: '🎓 Portal Siswa / Kandidat', path: '/login/siswa', color: 'border-blue-500/40 bg-blue-950/40' },
                 { key: 'admin1', label: '🏛️ Admin Siswa (SIM-SB)', path: '/login/admin-siswa', color: 'border-emerald-500/40 bg-emerald-950/40' },
                 { key: 'admin2', label: '⚡ Admin Doc (CV-Portal)', path: '/login/admin-doc', color: 'border-purple-500/40 bg-purple-950/40' },
@@ -447,29 +448,29 @@ export const SuperAdminPortalSwitcher: React.FC<SuperAdminPortalSwitcherProps> =
                       <span>{item.label}</span>
                       <span className="text-[10px] text-slate-400 font-mono">Standalone Login</span>
                     </div>
-                    <div className="flex items-center space-x-2 bg-slate-950/80 p-2 rounded-lg border border-slate-800">
-                      <input
-                        type="text"
-                        readOnly
-                        value={fullUrl}
-                        className="w-full bg-transparent text-[11px] font-mono text-amber-300 focus:outline-none truncate"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleCopyLink(item.key, item.path)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center space-x-1 shrink-0 cursor-pointer ${
-                          isCopied ? 'bg-emerald-600 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                        }`}
-                      >
-                        {isCopied ? (
-                          <>
-                            <Check className="w-3.5 h-3.5" />
-                            <span>Tersalin!</span>
-                          </>
-                        ) : (
-                          <span>Salin Link</span>
-                        )}
-                      </button>
+                    <div className="flex flex-col space-y-2 bg-slate-950/80 p-2.5 rounded-lg border border-slate-800">
+                      <div className="text-[11px] font-mono text-amber-300 break-all select-all leading-tight bg-slate-900/90 p-2 rounded border border-slate-800/80">
+                        {fullUrl}
+                      </div>
+                      <div className="flex items-center justify-between pt-0.5">
+                        <span className="text-[10px] text-slate-400 font-mono">Route Path: <strong className="text-white">{item.path}</strong></span>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyLink(item.key, item.path)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center space-x-1 shrink-0 cursor-pointer ${
+                            isCopied ? 'bg-emerald-600 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                          }`}
+                        >
+                          {isCopied ? (
+                            <>
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Tersalin!</span>
+                            </>
+                          ) : (
+                            <span>Salin Link</span>
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
