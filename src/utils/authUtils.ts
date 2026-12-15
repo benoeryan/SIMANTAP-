@@ -256,5 +256,6 @@ export async function performLogout(
     await logout();
   } catch (err) {}
 
-  navigate(targetPath);
+  // Force hard reload navigation to standalone login page
+  window.location.href = targetPath;
 }
