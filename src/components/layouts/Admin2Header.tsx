@@ -27,7 +27,7 @@ export const Admin2Header: React.FC = () => {
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
 
   const handleLogout = async () => {
-    await performLogout(logout, navigate);
+    await performLogout(logout, navigate, role, 'ADMIN_2_CV_PORTAL');
   };
 
   return (

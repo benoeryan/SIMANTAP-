@@ -132,7 +132,7 @@ export const StudentLayout: React.FC = () => {
   const [nonIjefTab, setNonIjefTab] = useState<'dashboard' | 'biodata' | 'rirekisho' | 'job_matching'>('dashboard');
 
   const handleLogout = async () => {
-    await performLogout(logout, navigate);
+    await performLogout(logout, navigate, user?.role, 'SISWA');
   };
 
   // Determine candidate category - prioritize matchedStudent!

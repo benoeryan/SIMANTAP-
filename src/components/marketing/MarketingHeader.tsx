@@ -62,7 +62,7 @@ export const MarketingHeader: React.FC<MarketingHeaderProps> = ({
   };
 
   const handleLogout = async () => {
-    await performLogout(logout, navigate);
+    await performLogout(logout, navigate, role, 'MARKETING_PORTAL');
   };
 
   const totalLeads = scopedLeads.length;

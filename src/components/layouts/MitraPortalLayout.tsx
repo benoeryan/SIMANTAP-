@@ -57,7 +57,7 @@ export const MitraPortalLayout: React.FC = () => {
   }, [jobPostings]);
 
   const handleLogout = async () => {
-    await performLogout(logout, navigate);
+    await performLogout(logout, navigate, role, 'MITRA');
   };
 
   const getDeviceIcon = () => {

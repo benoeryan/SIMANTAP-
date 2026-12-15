@@ -79,7 +79,7 @@ export const Header: React.FC<HeaderProps> = ({
   const isSuperAdmin = isSuperAdminUser(user, masterSettings?.adminUsers);
 
   const handleLogout = async () => {
-    await performLogout(logout, navigate);
+    await performLogout(logout, navigate, role, adminPortalCategoryMode);
   };
 
   const activeHealth = activeStudent ? healthRecords[activeStudent.id] : null;

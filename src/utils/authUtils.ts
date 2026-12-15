@@ -229,22 +229,28 @@ export function canUserAccessModule(
  * Performs graceful logout and redirects back to the specific standalone login portal
  * where the user originally authenticated.
  */
-export async function performLogout(logout: () => Promise<void>, navigate: (path: string) => void) {
+export async function performLogout(
+  logout: () => Promise<void>,
+  navigate: (path: string) => void,
+  userRole?: string | null,
+  categoryMode?: string | null
+) {
+  const portal = localStorage.getItem('ijef_last_login_portal');
   try {
     await logout();
   } catch (err) {}
-  const portal = localStorage.getItem('ijef_last_login_portal');
-  if (portal === 'marketing') {
+
+  if (portal === 'marketing' || userRole === 'marketing' || categoryMode === 'MARKETING_PORTAL') {
     navigate('/login/marketing');
-  } else if (portal === 'admin-siswa') {
-    navigate('/login/admin-siswa');
-  } else if (portal === 'admin-doc') {
+  } else if (portal === 'admin-doc' || categoryMode === 'ADMIN_2_CV_PORTAL') {
     navigate('/login/admin-doc');
-  } else if (portal === 'mitra') {
+  } else if (portal === 'admin-siswa' || userRole === 'admin') {
+    navigate('/login/admin-siswa');
+  } else if (portal === 'mitra' || userRole === 'mitra') {
     navigate('/login/mitra');
-  } else if (portal === 'siswa') {
+  } else if (portal === 'siswa' || userRole === 'siswa') {
     navigate('/login/siswa');
   } else {
-    navigate('/login');
+    navigate('/login/admin-siswa');
   }
 }
