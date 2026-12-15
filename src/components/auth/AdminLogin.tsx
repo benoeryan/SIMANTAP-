@@ -57,8 +57,14 @@ export const AdminLogin: React.FC = () => {
 
     if (res.success && (res.role === 'admin' || res.role === 'marketing')) {
       if (res.role === 'marketing' || adminPortalCategoryMode === 'MARKETING_PORTAL') {
+        localStorage.setItem('ijef_last_login_portal', 'marketing');
         setAdminPortalCategoryMode('MARKETING_PORTAL');
-      } else if (adminPortalCategoryMode === 'ADMIN_1_IJEF') {
+      } else if (adminPortalCategoryMode === 'ADMIN_2_CV_PORTAL') {
+        localStorage.setItem('ijef_last_login_portal', 'admin-doc');
+        setAdminPortalCategoryMode('ADMIN_2_CV_PORTAL');
+      } else {
+        localStorage.setItem('ijef_last_login_portal', 'admin-siswa');
+        setAdminPortalCategoryMode('ADMIN_1_IJEF');
         setActiveTab('master');
       }
       navigate('/admin/dashboard');
@@ -76,8 +82,14 @@ export const AdminLogin: React.FC = () => {
     const res = await loginWithGoogle();
     if (res.success) {
       if (res.role === 'marketing' || adminPortalCategoryMode === 'MARKETING_PORTAL') {
+        localStorage.setItem('ijef_last_login_portal', 'marketing');
         setAdminPortalCategoryMode('MARKETING_PORTAL');
-      } else if (adminPortalCategoryMode === 'ADMIN_1_IJEF') {
+      } else if (adminPortalCategoryMode === 'ADMIN_2_CV_PORTAL') {
+        localStorage.setItem('ijef_last_login_portal', 'admin-doc');
+        setAdminPortalCategoryMode('ADMIN_2_CV_PORTAL');
+      } else {
+        localStorage.setItem('ijef_last_login_portal', 'admin-siswa');
+        setAdminPortalCategoryMode('ADMIN_1_IJEF');
         setActiveTab('master');
       }
       navigate('/admin/dashboard');
@@ -88,12 +100,14 @@ export const AdminLogin: React.FC = () => {
   };
 
   const handleDemoMarketing = () => {
+    localStorage.setItem('ijef_last_login_portal', 'marketing');
     setAdminPortalCategoryMode('MARKETING_PORTAL');
     setDemoSession('marketing', 'Irsan Wijaya (Telemarketer & Intake)', 'irsan.marketing@ijefcorp.com', 'Telemarketer', true, 'MARKETING_PORTAL');
     navigate('/admin/dashboard');
   };
 
   const handleDemoAdmin1 = () => {
+    localStorage.setItem('ijef_last_login_portal', 'admin-siswa');
     setAdminPortalCategoryMode('ADMIN_1_IJEF');
     setActiveTab('master');
     setDemoSession('admin', 'Admin Siswa (SIBAL LPK)', 'admin1@ijefcorp.com', 'Admin Siswa (SIM-SB IJEF)', false, 'ADMIN_1_IJEF');
@@ -101,6 +115,7 @@ export const AdminLogin: React.FC = () => {
   };
 
   const handleDemoAdmin2 = () => {
+    localStorage.setItem('ijef_last_login_portal', 'admin-doc');
     setAdminPortalCategoryMode('ADMIN_2_CV_PORTAL');
     setDemoSession('admin', 'SuperAdmin CV-Portal (Admin Doc)', 'admin2@ijefcorp.com', 'SuperAdmin', true, 'ADMIN_2_CV_PORTAL');
     navigate('/admin/dashboard');
