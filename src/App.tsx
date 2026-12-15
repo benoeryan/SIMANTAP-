@@ -36,6 +36,11 @@ const RootRedirect: React.FC = () => {
   }
 
   if (!user) {
+    const logoutRedirect = localStorage.getItem('ijef_logout_redirect');
+    if (logoutRedirect) {
+      localStorage.removeItem('ijef_logout_redirect');
+      return <Navigate to={logoutRedirect} replace />;
+    }
     return <Navigate to="/login" replace />;
   }
 

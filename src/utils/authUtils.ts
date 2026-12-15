@@ -236,21 +236,25 @@ export async function performLogout(
   categoryMode?: string | null
 ) {
   const portal = localStorage.getItem('ijef_last_login_portal');
+  let targetPath = '/login/admin-siswa';
+
+  if (portal === 'marketing' || userRole === 'marketing' || categoryMode === 'MARKETING_PORTAL') {
+    targetPath = '/login/marketing';
+  } else if (portal === 'admin-doc' || categoryMode === 'ADMIN_2_CV_PORTAL') {
+    targetPath = '/login/admin-doc';
+  } else if (portal === 'admin-siswa' || userRole === 'admin') {
+    targetPath = '/login/admin-siswa';
+  } else if (portal === 'mitra' || userRole === 'mitra') {
+    targetPath = '/login/mitra';
+  } else if (portal === 'siswa' || userRole === 'siswa') {
+    targetPath = '/login/siswa';
+  }
+
+  localStorage.setItem('ijef_logout_redirect', targetPath);
+
   try {
     await logout();
   } catch (err) {}
 
-  if (portal === 'marketing' || userRole === 'marketing' || categoryMode === 'MARKETING_PORTAL') {
-    navigate('/login/marketing');
-  } else if (portal === 'admin-doc' || categoryMode === 'ADMIN_2_CV_PORTAL') {
-    navigate('/login/admin-doc');
-  } else if (portal === 'admin-siswa' || userRole === 'admin') {
-    navigate('/login/admin-siswa');
-  } else if (portal === 'mitra' || userRole === 'mitra') {
-    navigate('/login/mitra');
-  } else if (portal === 'siswa' || userRole === 'siswa') {
-    navigate('/login/siswa');
-  } else {
-    navigate('/login/admin-siswa');
-  }
+  navigate(targetPath);
 }
