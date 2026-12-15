@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { AccountSettingsModal } from '../auth/AccountSettingsModal';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import { GlobalQuickSearchModal } from '../common/GlobalQuickSearchModal';
+import { performLogout } from '../../utils/authUtils';
 import {
   Sparkles,
   Building2,
@@ -26,8 +27,7 @@ export const Admin2Header: React.FC = () => {
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login');
+    await performLogout(logout, navigate);
   };
 
   return (

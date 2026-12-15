@@ -31,6 +31,7 @@ import { JobMatchingPortal } from '../cvportal/JobMatchingPortal';
 import { StudentMonitoringDashboard } from '../StudentMonitoringDashboard';
 import { SuperAdminPortalSwitcher } from '../auth/SuperAdminPortalSwitcher';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
+import { performLogout } from '../../utils/authUtils';
 
 export const StudentLayout: React.FC = () => {
   const { user, logout } = useAuth();
@@ -131,8 +132,7 @@ export const StudentLayout: React.FC = () => {
   const [nonIjefTab, setNonIjefTab] = useState<'dashboard' | 'biodata' | 'rirekisho' | 'job_matching'>('dashboard');
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login');
+    await performLogout(logout, navigate);
   };
 
   // Determine candidate category - prioritize matchedStudent!

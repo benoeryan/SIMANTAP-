@@ -23,6 +23,7 @@ export const AdminSiswaLogin: React.FC = () => {
 
     const res = await loginWithEmail(email, password, 'admin');
     if (res.success && res.role === 'admin') {
+      localStorage.setItem('ijef_last_login_portal', 'admin-siswa');
       setAdminPortalCategoryMode('ADMIN_1_IJEF');
       setActiveTab('master');
       navigate('/admin/dashboard');

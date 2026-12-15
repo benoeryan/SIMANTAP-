@@ -23,6 +23,7 @@ export const MarketingLogin: React.FC = () => {
 
     const res = await loginWithEmail(email, password, 'marketing');
     if (res.success) {
+      localStorage.setItem('ijef_last_login_portal', 'marketing');
       setAdminPortalCategoryMode('MARKETING_PORTAL');
       navigate('/admin/dashboard');
     } else {

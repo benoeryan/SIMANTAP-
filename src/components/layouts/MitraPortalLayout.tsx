@@ -34,6 +34,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { SuperAdminPortalSwitcher } from '../auth/SuperAdminPortalSwitcher';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
+import { performLogout } from '../../utils/authUtils';
 
 type MitraTab = 'DASHBOARD' | 'JOBS' | 'STUDENTS' | 'APPLICATIONS' | 'APPROVALS';
 
@@ -56,8 +57,7 @@ export const MitraPortalLayout: React.FC = () => {
   }, [jobPostings]);
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login');
+    await performLogout(logout, navigate);
   };
 
   const getDeviceIcon = () => {

@@ -7,6 +7,7 @@ import { AccountSettingsModal } from '../auth/AccountSettingsModal';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 import { getMarketingAccessInfo, getScopedLeadsForUser } from '../../utils/crmAuthUtils';
 import { translatePipelineStage, translateMarketingRole } from '../../utils/marketingTranslations';
+import { performLogout } from '../../utils/authUtils';
 import {
   Megaphone,
   UserCheck,
@@ -61,8 +62,7 @@ export const MarketingHeader: React.FC<MarketingHeaderProps> = ({
   };
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login');
+    await performLogout(logout, navigate);
   };
 
   const totalLeads = scopedLeads.length;

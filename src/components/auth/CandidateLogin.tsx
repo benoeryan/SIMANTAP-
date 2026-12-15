@@ -61,6 +61,7 @@ export const CandidateLogin: React.FC = () => {
       }
       const res = await registerSiswa(email, password, displayName);
       if (res.success) {
+        localStorage.setItem('ijef_last_login_portal', 'siswa');
         navigate('/portal-siswa');
       } else {
         setErrorMsg(res.error || 'Gagal mendaftarkan akun siswa baru.');
@@ -71,6 +72,7 @@ export const CandidateLogin: React.FC = () => {
         if (res.role === 'admin') {
           navigate('/admin/dashboard');
         } else {
+          localStorage.setItem('ijef_last_login_portal', 'siswa');
           const student = students.find(
             (s) => s.email?.toLowerCase().trim() === email.toLowerCase().trim()
           );
@@ -99,6 +101,7 @@ export const CandidateLogin: React.FC = () => {
       if (res.role === 'admin') {
         navigate('/admin/dashboard');
       } else {
+        localStorage.setItem('ijef_last_login_portal', 'siswa');
         navigate('/portal-siswa');
       }
     } else {
@@ -108,6 +111,7 @@ export const CandidateLogin: React.FC = () => {
   };
 
   const handleDemoSiswa = (name: string, email: string) => {
+    localStorage.setItem('ijef_last_login_portal', 'siswa');
     const student = students.find(
       (s) => s.email?.toLowerCase().trim() === email.toLowerCase().trim()
     );

@@ -23,6 +23,7 @@ export const AdminDocLogin: React.FC = () => {
 
     const res = await loginWithEmail(email, password, 'admin');
     if (res.success && res.role === 'admin') {
+      localStorage.setItem('ijef_last_login_portal', 'admin-doc');
       setAdminPortalCategoryMode('ADMIN_2_CV_PORTAL');
       navigate('/admin/dashboard');
     } else {

@@ -224,3 +224,27 @@ export function canUserAccessModule(
       return true;
   }
 }
+
+/**
+ * Performs graceful logout and redirects back to the specific standalone login portal
+ * where the user originally authenticated.
+ */
+export async function performLogout(logout: () => Promise<void>, navigate: (path: string) => void) {
+  try {
+    await logout();
+  } catch (err) {}
+  const portal = localStorage.getItem('ijef_last_login_portal');
+  if (portal === 'marketing') {
+    navigate('/login/marketing');
+  } else if (portal === 'admin-siswa') {
+    navigate('/login/admin-siswa');
+  } else if (portal === 'admin-doc') {
+    navigate('/login/admin-doc');
+  } else if (portal === 'mitra') {
+    navigate('/login/mitra');
+  } else if (portal === 'siswa') {
+    navigate('/login/siswa');
+  } else {
+    navigate('/login');
+  }
+}

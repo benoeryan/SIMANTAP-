@@ -3,7 +3,7 @@ import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { useEcosystemTranslation } from '../hooks/useEcosystemTranslation';
 import { isIjefStudent } from '../utils/studentSourceHelper';
-import { isSuperAdminUser, canUserAccessModule } from '../utils/authUtils';
+import { isSuperAdminUser, canUserAccessModule, performLogout } from '../utils/authUtils';
 import { useNavigate } from 'react-router-dom';
 import { AccountSettingsModal } from './auth/AccountSettingsModal';
 import { LanguageSwitcher } from './common/LanguageSwitcher';
@@ -79,8 +79,7 @@ export const Header: React.FC<HeaderProps> = ({
   const isSuperAdmin = isSuperAdminUser(user, masterSettings?.adminUsers);
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login');
+    await performLogout(logout, navigate);
   };
 
   const activeHealth = activeStudent ? healthRecords[activeStudent.id] : null;

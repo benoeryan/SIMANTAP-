@@ -79,6 +79,7 @@ export const MitraLogin: React.FC = () => {
     setLoading(false);
 
     if (result.success) {
+      localStorage.setItem('ijef_last_login_portal', 'mitra');
       navigate('/portal-mitra');
     } else {
       setErrorMsg(result.error || 'Login gagal. Periksa kembali email dan password mitra Anda.');
@@ -86,6 +87,7 @@ export const MitraLogin: React.FC = () => {
   };
 
   const handleDemoMitra = (namaMitra: string, emailMitra: string) => {
+    localStorage.setItem('ijef_last_login_portal', 'mitra');
     setDemoSession('mitra', namaMitra, emailMitra);
     navigate('/portal-mitra');
   };
