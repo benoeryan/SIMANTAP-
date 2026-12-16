@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
@@ -6,10 +6,16 @@ import { Sparkles, Lock, Mail, ArrowRight, AlertCircle, ChevronLeft } from 'luci
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 
 export const AdminDocLogin: React.FC = () => {
-  const { loginWithEmail } = useAuth();
+  const { user, logout, loginWithEmail } = useAuth();
   const { setAdminPortalCategoryMode, lang } = useApp();
   const isJa = lang === 'ja';
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user) {
+      logout().catch(() => {});
+    }
+  }, []);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

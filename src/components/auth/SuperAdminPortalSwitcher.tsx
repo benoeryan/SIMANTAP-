@@ -50,6 +50,10 @@ export const SuperAdminPortalSwitcher: React.FC<SuperAdminPortalSwitcherProps> =
     setTimeout(() => setCopiedKey(null), 2500);
   };
 
+  const handleOpenLink = (path: string) => {
+    window.location.href = `${window.location.origin}${path}`;
+  };
+
   const isSuperAdmin = isSuperAdminUser(user, masterSettings?.adminUsers);
 
   // If NOT a Super Admin, do not render switcher bar at all
@@ -454,22 +458,33 @@ export const SuperAdminPortalSwitcher: React.FC<SuperAdminPortalSwitcherProps> =
                       </div>
                       <div className="flex items-center justify-between pt-0.5">
                         <span className="text-[10px] text-slate-400 font-mono">Route Path: <strong className="text-white">{item.path}</strong></span>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyLink(item.key, item.path)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center space-x-1 shrink-0 cursor-pointer ${
-                            isCopied ? 'bg-emerald-600 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                          }`}
-                        >
-                          {isCopied ? (
-                            <>
-                              <Check className="w-3.5 h-3.5" />
-                              <span>Tersalin!</span>
-                            </>
-                          ) : (
-                            <span>Salin Link</span>
-                          )}
-                        </button>
+                        <div className="flex items-center space-x-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenLink(item.path)}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-black bg-purple-600 hover:bg-purple-500 text-white transition flex items-center space-x-1 shrink-0 cursor-pointer shadow-2xs"
+                            title="Buka Langsung Halaman Login Portal Ini"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>Buka Link</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyLink(item.key, item.path)}
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-black transition flex items-center space-x-1 shrink-0 cursor-pointer ${
+                              isCopied ? 'bg-emerald-600 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                            }`}
+                          >
+                            {isCopied ? (
+                              <>
+                                <Check className="w-3.5 h-3.5" />
+                                <span>Tersalin!</span>
+                              </>
+                            ) : (
+                              <span>Salin Link</span>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
