@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { useEcosystemTranslation } from '../hooks/useEcosystemTranslation';
 import { getStoredUiShowcaseConfig } from '../data/uiShowcaseConfig';
 import { detectJobSector, formatPrefecture, getSanitizedJobTitle, getSanitizedCompany, translateSector } from '../utils/mitraJobUtils';
+import { getStudentPhotoUrl } from '../utils/studentPhotoHelper';
 import {
   Building2,
   Users,
@@ -26,7 +27,8 @@ import {
   BookOpen,
   Calendar,
   Layers,
-  Star
+  Star,
+  Handshake
 } from 'lucide-react';
 
 interface PublicLandingShowcaseProps {
@@ -170,6 +172,18 @@ export const PublicLandingShowcase: React.FC<PublicLandingShowcaseProps> = ({ on
               <span>Eksplorasi Portal Siswa</span>
               <ChevronRight className="w-4 h-4" />
             </button>
+          </div>
+
+          {/* REGISTERED PARTNER LPK & KUMIAI STAT BADGE */}
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3 text-xs text-zinc-300">
+            <span className="bg-zinc-900 border border-zinc-800 px-3.5 py-1.5 rounded-xl font-bold flex items-center gap-1.5 shadow-sm text-emerald-400">
+              <Handshake className="w-4 h-4 text-emerald-400" />
+              <span>50+ Lembaga Mitra LPK & Kumiai Bekerjasama</span>
+            </span>
+            <span className="bg-zinc-900 border border-zinc-800 px-3.5 py-1.5 rounded-xl font-bold flex items-center gap-1.5 shadow-sm text-amber-300">
+              <Users className="w-4 h-4 text-amber-400" />
+              <span>170 Kandidat Terverifikasi Siap Matching</span>
+            </span>
           </div>
 
           {/* FLOATING SEARCH & SECTOR FILTER BAR */}
@@ -379,7 +393,7 @@ export const PublicLandingShowcase: React.FC<PublicLandingShowcaseProps> = ({ on
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {candidateList.map((cand, idx) => {
-              const photo = cand.pasFotoUrl || cand.pasPhoto || config.defaultCandidatePhotoUrl;
+              const photo = getStudentPhotoUrl(cand, cand) || cand.pasFotoUrl || cand.pasPhoto || config.defaultCandidatePhotoUrl;
               const isFemale = (cand.jenisKelamin || '').toLowerCase().includes('perempuan') || (cand.jenisKelamin || '').toLowerCase().includes('wanita');
 
               return (

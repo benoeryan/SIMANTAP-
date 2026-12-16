@@ -128,11 +128,13 @@ export const CandidateLogin: React.FC = () => {
       <PublicLandingShowcase
         onSelectPortal={(portal) => {
           if (portal === 'mitra') {
-            navigate('/mitra-login');
+            navigate('/login/mitra');
           } else if (portal === 'admin') {
-            navigate('/admin-login');
+            navigate('/login/admin-siswa');
+          } else if (portal === 'siswa') {
+            navigate('/login/siswa');
           } else {
-            setShowLoginModal(true);
+            navigate('/login/siswa');
           }
         }}
       />
