@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { PublicLandingShowcase } from '../PublicLandingShowcase';
@@ -27,6 +26,7 @@ export const CandidateLogin: React.FC = () => {
   const { user, logout, loginWithEmail, registerSiswa, loginWithGoogle, setDemoSession } = useAuth();
   const { students, setSelectedStudentId } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleReturnToLandingPage = async () => {
     if (user) {
@@ -38,7 +38,7 @@ export const CandidateLogin: React.FC = () => {
     navigate('/login');
   };
 
-  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(() => location.pathname === '/login/siswa');
   const [isRegister, setIsRegister] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -131,10 +131,8 @@ export const CandidateLogin: React.FC = () => {
             navigate('/login/mitra');
           } else if (portal === 'admin') {
             navigate('/login/admin-siswa');
-          } else if (portal === 'siswa') {
-            navigate('/login/siswa');
           } else {
-            navigate('/login/siswa');
+            setShowLoginModal(true);
           }
         }}
       />
