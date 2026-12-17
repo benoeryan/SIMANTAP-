@@ -296,11 +296,16 @@ export const StudentLayout: React.FC = () => {
                     <div className="h-5 w-px bg-slate-300 shrink-0" />
 
                     <button
-                      onClick={handleLogout}
-                      className="flex items-center space-x-1 px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-lg border border-rose-200 transition cursor-pointer min-h-[32px] shrink-0"
+                      type="button"
+                      onClick={async (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        await handleLogout();
+                      }}
+                      className="flex items-center space-x-1 px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-lg border border-rose-200 transition cursor-pointer min-h-[32px] shrink-0 relative z-30"
                       title={t.common.logout}
                     >
-                      <LogOut className="w-3 h-3 shrink-0" />
+                      <LogOut className="w-3 h-3 shrink-0 text-rose-600" />
                       <span className="inline">{t.common.logout}</span>
                     </button>
                   </div>

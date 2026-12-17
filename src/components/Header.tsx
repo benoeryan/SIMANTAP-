@@ -237,11 +237,16 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
 
                 <button
-                  onClick={handleLogout}
+                  type="button"
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    await handleLogout();
+                  }}
                   title={lang === 'ja' ? 'ログアウト' : 'Keluar / Logout'}
-                  className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-100 rounded-lg transition cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center shrink-0"
+                  className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-100 rounded-lg transition cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center shrink-0 relative z-30"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-4 h-4 text-rose-600" />
                 </button>
               </div>
             )}
@@ -496,11 +501,16 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
 
                 <button
-                  onClick={handleLogout}
-                  className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-100 rounded-lg transition cursor-pointer"
+                  type="button"
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    await handleLogout();
+                  }}
+                  className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-100 rounded-lg transition cursor-pointer relative z-30"
                   title={lang === 'ja' ? 'ログアウト' : 'Keluar / Logout'}
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-4 h-4 text-rose-600" />
                 </button>
               </div>
             </div>

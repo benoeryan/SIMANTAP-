@@ -211,11 +211,15 @@ export const MarketingHeader: React.FC<MarketingHeaderProps> = ({
 
                 <button
                   type="button"
-                  onClick={handleLogout}
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    await handleLogout();
+                  }}
                   title={t.common.logout}
-                  className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-100 rounded-lg transition cursor-pointer"
+                  className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-100 rounded-lg transition cursor-pointer relative z-30"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-4 h-4 text-rose-600" />
                 </button>
               </div>
             )}

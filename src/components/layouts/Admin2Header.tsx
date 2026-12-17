@@ -110,11 +110,16 @@ export const Admin2Header: React.FC = () => {
                 </button>
 
                 <button
-                  onClick={handleLogout}
+                  type="button"
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    await handleLogout();
+                  }}
                   title={t.common.logout}
-                  className="p-1 text-slate-500 hover:text-rose-600 hover:bg-rose-100 rounded-md transition cursor-pointer"
+                  className="p-1 text-slate-500 hover:text-rose-600 hover:bg-rose-100 rounded-md transition cursor-pointer relative z-30"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-3.5 h-3.5 text-rose-600" />
                 </button>
               </div>
             )}

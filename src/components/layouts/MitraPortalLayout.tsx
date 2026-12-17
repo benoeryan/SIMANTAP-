@@ -186,11 +186,16 @@ export const MitraPortalLayout: React.FC = () => {
                 </button>
 
                 <button
-                  onClick={handleLogout}
-                  className="p-2 text-slate-500 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 rounded-xl transition cursor-pointer shrink-0"
+                  type="button"
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    await handleLogout();
+                  }}
+                  className="p-2 text-slate-500 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 rounded-xl transition cursor-pointer shrink-0 relative z-30"
                   title={t.common.logout}
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-4 h-4 text-rose-600" />
                 </button>
               </div>
 
