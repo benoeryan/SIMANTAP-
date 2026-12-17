@@ -132,8 +132,10 @@ export const CandidateLogin: React.FC = () => {
             navigate('/login/mitra');
           } else if (portal === 'admin') {
             navigate('/login/admin-siswa');
+          } else if (portal === 'siswa') {
+            navigate('/login/siswa');
           } else {
-            setShowLoginModal(true);
+            navigate('/login/siswa');
           }
         }}
       />

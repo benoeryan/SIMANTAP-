@@ -13,6 +13,7 @@ import { MitraLogin } from './components/auth/MitraLogin';
 import { MarketingLogin } from './components/auth/MarketingLogin';
 import { AdminSiswaLogin } from './components/auth/AdminSiswaLogin';
 import { AdminDocLogin } from './components/auth/AdminDocLogin';
+import { StudentLogin } from './components/auth/StudentLogin';
 import { Building2 } from 'lucide-react';
 
 // Root Redirect Controller based on current Auth State
@@ -64,7 +65,7 @@ export function App() {
             <Routes>
             {/* Public Auth Routes */}
             <Route path="/login" element={<CandidateLogin />} />
-            <Route path="/login/siswa" element={<CandidateLogin />} />
+            <Route path="/login/siswa" element={<StudentLogin />} />
             <Route path="/login/admin-siswa" element={<AdminSiswaLogin />} />
             <Route path="/login/admin-doc" element={<AdminDocLogin />} />
             <Route path="/login/marketing" element={<MarketingLogin />} />
