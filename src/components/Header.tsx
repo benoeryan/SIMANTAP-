@@ -56,6 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
     financingRecords,
     contractRecords,
     setAdminPortalCategoryMode,
+    adminPortalCategoryMode,
     masterSettings
   } = useApp();
 
