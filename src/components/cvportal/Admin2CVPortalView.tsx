@@ -16,7 +16,9 @@ import { Admin2MitraApprovalView } from './Admin2MitraApprovalView';
 import { Admin2RegisteredMitraView } from './Admin2RegisteredMitraView';
 import { CandidateDashboardStatistics, isCandidateSiapMatching, calculateCandidateStatistics } from './CandidateDashboardStatistics';
 import { DuplicateDataCheckerModal } from '../common/DuplicateDataCheckerModal';
+import { IncompleteDataMonitorModal } from '../common/IncompleteDataMonitorModal';
 import { FirebaseSyncControlBar } from '../common/FirebaseSyncControlBar';
+import { AlertTriangle } from 'lucide-react';
 import { INITIAL_JOBS } from '../../data/seedData';
 import { autoTranslateCandidateCV } from '../../utils/japaneseTranslator';
 import { saveRirekishoToFirestore } from '../../lib/firebase';
@@ -246,6 +248,7 @@ export const Admin2CVPortalView: React.FC = () => {
     return () => window.removeEventListener('toggle-admin2-sidebar', handleToggle);
   }, []);
   const [editModalTab, setEditModalTab] = useState<'data' | 'progres' | 'sertifikat' | 'terjemahan' | 'pembiayaan'>('data');
+  const [incompleteModalOpen, setIncompleteModalOpen] = useState(false);
 
   // Persistent Filter States ("Lock Filter" across edits and reloads)
   const [searchTerm, setSearchTerm] = useState(() => localStorage.getItem('ijef_admin2_search') || '');
@@ -3735,6 +3738,17 @@ export const Admin2CVPortalView: React.FC = () => {
                       ? (lang === 'ja' ? '🔒 固定中' : '🔒 Filter Terkunci')
                       : (lang === 'ja' ? '🔓 Kunci' : '🔓 Kunci')}
                   </span>
+                </button>
+
+                {/* Monitor Data Belum Lengkap Button */}
+                <button
+                  type="button"
+                  onClick={() => setIncompleteModalOpen(true)}
+                  className="h-7 inline-flex items-center space-x-1 px-2.5 rounded-md border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold transition cursor-pointer shrink-0"
+                  title="Monitor Siswa / Kandidat yang Belum Lengkap Berkas / Biodata"
+                >
+                  <AlertTriangle className="w-3 h-3 text-amber-600" />
+                  <span>{lang === 'ja' ? '未完了データ確認' : 'Monitor Data Belum Lengkap'}</span>
                 </button>
 
                 <span className="text-slate-500 font-medium text-xs whitespace-nowrap shrink-0 ml-1">
@@ -9663,6 +9677,14 @@ ${selectedDetailJob.keteranganTambahan ? `ℹ️ KETERANGAN TAMBAHAN:\n${selecte
         isOpen={showDuplicateModal}
         onClose={() => setShowDuplicateModal(false)}
         portalContext="ADMIN_DOC"
+      />
+
+      {/* Incomplete Data Monitor Modal */}
+      <IncompleteDataMonitorModal
+        isOpen={incompleteModalOpen}
+        onClose={() => setIncompleteModalOpen(false)}
+        students={students}
+        portalName="Admin Doc"
       />
     </div>
   );

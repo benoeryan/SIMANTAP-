@@ -8,6 +8,7 @@ import { StudentEditModal } from './StudentEditModal';
 import { GoogleDriveImportModal } from './cvportal/GoogleDriveImportModal';
 import { StudentCardView } from './StudentCardView';
 import { DuplicateDataCheckerModal } from './common/DuplicateDataCheckerModal';
+import { IncompleteDataMonitorModal } from './common/IncompleteDataMonitorModal';
 import { CalonSiswa } from '../types';
 import { translateCandidateCategory } from '../utils/mitraJobUtils';
 import { SCHEME_TRANSLATIONS } from '../i18n/financingAndContractI18n';
@@ -91,6 +92,7 @@ export const StudentMasterView: React.FC = () => {
   });
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [incompleteModalOpen, setIncompleteModalOpen] = useState(false);
 
   // Restore searchTerm if locked on mount
   useEffect(() => {
@@ -657,6 +659,17 @@ export const StudentMasterView: React.FC = () => {
                 <span>{lang === 'ja' ? 'リセット' : 'Reset Filter'}</span>
               </button>
             )}
+
+            {/* Monitor Data Belum Lengkap Button */}
+            <button
+              type="button"
+              onClick={() => setIncompleteModalOpen(true)}
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold transition cursor-pointer shadow-2xs"
+              title="Monitor Siswa yang Belum Lengkap Biodata / Dokumen"
+            >
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+              <span>Monitor Data Belum Lengkap</span>
+            </button>
 
             {/* View Mode Switcher (List vs Card vs Pipeline) */}
             <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shadow-2xs">
@@ -2178,6 +2191,15 @@ export const StudentMasterView: React.FC = () => {
         onClose={() => setShowDuplicateModal(false)}
         portalContext="ADMIN_SISWA"
         onSelectStudentToView={(id) => setSelectedStudentId(id)}
+      />
+
+      {/* Incomplete Data Monitor Modal */}
+      <IncompleteDataMonitorModal
+        isOpen={incompleteModalOpen}
+        onClose={() => setIncompleteModalOpen(false)}
+        students={ijefStudents}
+        onSelectStudent={(id) => setSelectedStudentId(id)}
+        portalName="Admin Siswa"
       />
     </div>
   );
