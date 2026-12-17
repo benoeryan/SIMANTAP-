@@ -250,12 +250,12 @@ export async function performLogout(
     targetPath = '/login/siswa';
   }
 
+  localStorage.removeItem('ijef_demo_auth');
   localStorage.setItem('ijef_logout_redirect', targetPath);
 
-  try {
-    await logout();
-  } catch (err) {}
+  // Non-blocking logout call to prevent network hangs
+  logout().catch(() => {});
 
-  // Force hard reload navigation to standalone login page
+  // Immediate hard redirect
   window.location.href = targetPath;
 }
