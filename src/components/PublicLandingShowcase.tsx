@@ -28,7 +28,8 @@ import {
   Calendar,
   Layers,
   Star,
-  Handshake
+  Handshake,
+  Megaphone
 } from 'lucide-react';
 
 interface PublicLandingShowcaseProps {
@@ -37,7 +38,7 @@ interface PublicLandingShowcaseProps {
 
 export const PublicLandingShowcase: React.FC<PublicLandingShowcaseProps> = ({ onSelectPortal }) => {
   const navigate = useNavigate();
-  const { jobPostings, students, rirekishoRecords } = useApp();
+  const { jobPostings, students, rirekishoRecords, setAdminPortalCategoryMode } = useApp();
   const { lang, setLang } = useEcosystemTranslation('common');
 
   const config = useMemo(() => getStoredUiShowcaseConfig(), []);
@@ -482,6 +483,78 @@ export const PublicLandingShowcase: React.FC<PublicLandingShowcaseProps> = ({ on
           ))}
         </div>
       </section>
+
+      {/* 8. FLOATING BOTTOM-RIGHT PORTAL LOGIN SHORTCUT WIDGET */}
+      <div className="fixed bottom-4 right-4 z-50 bg-zinc-900/95 text-white border border-zinc-700 p-3 rounded-2xl shadow-2xl backdrop-blur-md max-w-xs space-y-2 font-sans animate-in fade-in slide-in-from-bottom-5 duration-300">
+        <div className="flex items-center justify-between border-b border-zinc-800 pb-1.5 px-1">
+          <div className="flex items-center space-x-1.5 text-amber-400 font-extrabold text-[11px] uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+            <span>Pilihan Portal Login Admin</span>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          {/* Admin 1 (Admin Siswa SIM-SB) */}
+          <button
+            onClick={() => {
+              setAdminPortalCategoryMode('ADMIN_1_IJEF');
+              navigate('/admin/login');
+            }}
+            className="w-full text-left p-2 rounded-xl bg-zinc-800 hover:bg-emerald-950 border border-zinc-700 hover:border-emerald-600 transition flex items-center justify-between cursor-pointer group"
+          >
+            <div className="flex items-center space-x-2">
+              <div className="p-1 rounded-lg bg-emerald-500/20 text-emerald-400">
+                <Building2 className="w-3.5 h-3.5" />
+              </div>
+              <div>
+                <div className="font-bold text-xs text-white group-hover:text-emerald-300">🏛️ Admin Siswa (SIM-SB)</div>
+                <div className="text-[9px] text-zinc-400">Master Siswa, MCU, DISC, Kontrak</div>
+              </div>
+            </div>
+            <ChevronRight className="w-3.5 h-3.5 text-zinc-500 group-hover:text-emerald-400" />
+          </button>
+
+          {/* Admin 2 (Admin Doc CV-Portal) */}
+          <button
+            onClick={() => {
+              setAdminPortalCategoryMode('ADMIN_2_CV_PORTAL');
+              navigate('/admin/login');
+            }}
+            className="w-full text-left p-2 rounded-xl bg-zinc-800 hover:bg-purple-950 border border-zinc-700 hover:border-purple-600 transition flex items-center justify-between cursor-pointer group"
+          >
+            <div className="flex items-center space-x-2">
+              <div className="p-1 rounded-lg bg-purple-500/20 text-purple-400">
+                <Sparkles className="w-3.5 h-3.5" />
+              </div>
+              <div>
+                <div className="font-bold text-xs text-white group-hover:text-purple-300">⚡ Admin Doc (CV-Portal)</div>
+                <div className="text-[9px] text-zinc-400">Katalog Job Japan & Rirekisho JIS</div>
+              </div>
+            </div>
+            <ChevronRight className="w-3.5 h-3.5 text-zinc-500 group-hover:text-purple-400" />
+          </button>
+
+          {/* Marketing CRM */}
+          <button
+            onClick={() => {
+              setAdminPortalCategoryMode('MARKETING_PORTAL');
+              navigate('/admin/login');
+            }}
+            className="w-full text-left p-2 rounded-xl bg-zinc-800 hover:bg-orange-950 border border-zinc-700 hover:border-orange-600 transition flex items-center justify-between cursor-pointer group"
+          >
+            <div className="flex items-center space-x-2">
+              <div className="p-1 rounded-lg bg-orange-500/20 text-orange-400">
+                <Megaphone className="w-3.5 h-3.5" />
+              </div>
+              <div>
+                <div className="font-bold text-xs text-white group-hover:text-orange-300">📢 Portal Marketing CRM</div>
+                <div className="text-[9px] text-zinc-400">Intake Calon Siswa & Prospek Leads</div>
+              </div>
+            </div>
+            <ChevronRight className="w-3.5 h-3.5 text-zinc-500 group-hover:text-orange-400" />
+          </button>
+        </div>
+      </div>
 
       {/* 7. FOOTER */}
       <footer className="bg-zinc-950 text-zinc-400 border-t border-zinc-800 text-xs py-8 px-4 sm:px-6 lg:px-8">
