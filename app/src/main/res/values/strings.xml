@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SIMANTAP IJEF</string>
+    <string name="brand_org">LPK IJEF CORP</string>
+    <string name="brand_tagline">Sistem Informasi Manajemen Siswa, CV JIS &amp; CRM</string>
+    <string name="brand_tagline_ja">LPK IJEF CORP 統合管理システム</string>
+    <string name="hero_banner_cd">Tokyo skyline with Mount Fuji at dawn representing careers in Japan</string>
+    <string name="app_logo_cd">SIMANTAP IJEF emblem</string>
+    <string name="action_login">Masuk</string>
+    <string name="action_logout">Keluar</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_add">Tambah</string>
+    <string name="action_search">Cari</string>
+</resources>

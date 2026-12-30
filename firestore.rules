@@ -1,29 +1,489 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
 
-    // Helper: Authenticated user
-    function isAuthenticated() {
+    // ---------- Shared Zero-Trust Helpers ----------
+    function isSignedIn() {
       return request.auth != null;
     }
 
-    // Helper: SuperAdmin check
-    function isSuperAdmin() {
-      return isAuthenticated() &&
-        (request.auth.token.email in ['admin@ijefcorp.com', 'admin2@ijefcorp.com', 'benoeryan@gmail.com', 'benoeryan21@gmail.com', 'maharanialipijefcorp@gmail.com'] ||
-         resource.data.role == 'SUPERADMIN' ||
-         request.auth.token.role == 'superadmin');
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Global Theme & Branding Config Settings
-    match /settings/app_theme_config {
-      allow read: if true;
-      allow write: if isAuthenticated();
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
-    // Default catch-all for other collections with basic auth
-    match /{document=**} {
-      allow read, write: if true;
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidTimestampsOnCreate(data) {
+      return data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTimestampsOnUpdate(data) {
+      return data.createdAt == existing().createdAt &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.email is string && data.email.size() >= 1 && data.email.size() <= 200 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+             data.activePortal is string &&
+             data.activePortal in ['ADMIN_SISWA', 'ADMIN_DOC', 'MARKETING_CRM', 'MITRA_PORTAL', 'SISWA_PORTAL'];
+    }
+
+    function isValidStudent(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.namaLengkap is string && data.namaLengkap.size() >= 1 && data.namaLengkap.size() <= 150 &&
+             data.email is string && data.email.size() <= 200 &&
+             data.noHp is string && data.noHp.size() <= 50 &&
+             data.kategoriKandidat is string && data.kategoriKandidat.size() >= 1 && data.kategoriKandidat.size() <= 100 &&
+             data.statusPendaftaran is string && data.statusPendaftaran.size() >= 1 && data.statusPendaftaran.size() <= 100 &&
+             isOptionalString(data, 'namaPanggilan', 80) &&
+             isOptionalString(data, 'alamatDomisili', 400) &&
+             isOptionalString(data, 'jenisKelamin', 40) &&
+             isOptionalString(data, 'golonganDarah', 10) &&
+             isOptionalString(data, 'tempatLahir', 100) &&
+             isOptionalString(data, 'tanggalLahir', 40) &&
+             isOptionalString(data, 'namaAyah', 150) &&
+             isOptionalString(data, 'pekerjaanAyah', 120) &&
+             isOptionalString(data, 'namaIbu', 150) &&
+             isOptionalString(data, 'pekerjaanIbu', 120) &&
+             isOptionalString(data, 'createdDate', 40);
+    }
+
+    function isValidJob(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.kodeJob is string && data.kodeJob.size() >= 1 && data.kodeJob.size() <= 60 &&
+             data.judulPekerjaan is string && data.judulPekerjaan.size() >= 1 && data.judulPekerjaan.size() <= 200 &&
+             data.kategoriTarget is string && data.kategoriTarget.size() >= 1 && data.kategoriTarget.size() <= 120 &&
+             data.perusahaanJepang is string && data.perusahaanJepang.size() >= 1 && data.perusahaanJepang.size() <= 200 &&
+             data.lokasiPrefektur is string && data.lokasiPrefektur.size() >= 1 && data.lokasiPrefektur.size() <= 120 &&
+             data.gajiBulananYen is int && data.gajiBulananYen >= 0 && data.gajiBulananYen <= 5000000 &&
+             data.gajiEstimasiIdr is int && data.gajiEstimasiIdr >= 0 &&
+             data.kuotaSiswa is int && data.kuotaSiswa >= 0 && data.kuotaSiswa <= 1000 &&
+             data.statusJob is string && data.statusJob.size() >= 1 && data.statusJob.size() <= 60 &&
+             isOptionalString(data, 'kumiaiRujukan', 200) &&
+             isOptionalString(data, 'gajiString', 80) &&
+             isOptionalString(data, 'persyaratanJLPT', 80) &&
+             isOptionalString(data, 'deskripsiPekerjaan', 1000) &&
+             isOptionalString(data, 'fasilitasAsrama', 400) &&
+             isOptionalString(data, 'tskSumberJob', 200);
+    }
+
+    function isValidApplication(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.jobId is string && data.jobId.size() >= 1 && data.jobId.size() <= 128 &&
+             data.jobJudul is string && data.jobJudul.size() >= 1 && data.jobJudul.size() <= 200 &&
+             data.perusahaanJepang is string && data.perusahaanJepang.size() >= 1 && data.perusahaanJepang.size() <= 200 &&
+             data.siswaId is string && data.siswaId.size() >= 1 && data.siswaId.size() <= 128 &&
+             data.namaSiswa is string && data.namaSiswa.size() >= 1 && data.namaSiswa.size() <= 150 &&
+             data.tanggalLamar is string && data.tanggalLamar.size() >= 1 && data.tanggalLamar.size() <= 40 &&
+             data.statusLamaran is string && data.statusLamaran.size() >= 1 && data.statusLamaran.size() <= 100 &&
+             isOptionalString(data, 'emailSiswa', 200) &&
+             isOptionalString(data, 'kategoriKandidat', 100) &&
+             isOptionalString(data, 'namaMitra', 200) &&
+             isOptionalString(data, 'rekomendasiMitra', 500) &&
+             isOptionalString(data, 'jadwalInterview', 120) &&
+             isOptionalString(data, 'catatanPerusahaan', 500);
+    }
+
+    function isValidLead(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.namaLengkap is string && data.namaLengkap.size() >= 1 && data.namaLengkap.size() <= 150 &&
+             data.noWhatsapp is string && data.noWhatsapp.size() <= 50 &&
+             data.email is string && data.email.size() <= 200 &&
+             data.kotaDomisili is string && data.kotaDomisili.size() <= 120 &&
+             data.kategoriKandidat is string && data.kategoriKandidat.size() >= 1 && data.kategoriKandidat.size() <= 100 &&
+             data.bidangMinat is string && data.bidangMinat.size() <= 120 &&
+             data.sumberLead is string && data.sumberLead.size() <= 120 &&
+             data.statusLead is string && data.statusLead.size() >= 1 && data.statusLead.size() <= 60 &&
+             data.integratedToAdmin1 is bool &&
+             isOptionalString(data, 'namaPanggilan', 80) &&
+             isOptionalString(data, 'jenisKelamin', 40) &&
+             isOptionalString(data, 'tahapFollowUp', 300) &&
+             isOptionalString(data, 'integratedStudentId', 128) &&
+             isOptionalString(data, 'catatanKonsultasi', 500);
+    }
+
+    function isValidSubmission(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.submissionType is string && data.submissionType.size() >= 1 && data.submissionType.size() <= 60 &&
+             data.mitraId is string && data.mitraId.size() >= 1 && data.mitraId.size() <= 128 &&
+             data.mitraName is string && data.mitraName.size() >= 1 && data.mitraName.size() <= 200 &&
+             data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+             data.targetTitle is string && data.targetTitle.size() >= 1 && data.targetTitle.size() <= 240 &&
+             data.submittedAt is string && data.submittedAt.size() >= 1 && data.submittedAt.size() <= 60 &&
+             data.status is string && data.status.size() >= 1 && data.status.size() <= 60 &&
+             isOptionalString(data, 'mitraEmail', 200) &&
+             isOptionalString(data, 'targetCategory', 150) &&
+             isOptionalString(data, 'detailRingkas', 400) &&
+             isOptionalString(data, 'reviewedBy', 150) &&
+             isOptionalString(data, 'catatanApproval', 500);
+    }
+
+    function isValidHealthRecord(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.siswaId is string && data.siswaId.size() >= 1 && data.siswaId.size() <= 128 &&
+             data.namaSiswa is string && data.namaSiswa.size() >= 1 && data.namaSiswa.size() <= 150 &&
+             data.tinggiBadan is int && data.tinggiBadan >= 50 && data.tinggiBadan <= 250 &&
+             data.beratBadan is int && data.beratBadan >= 20 && data.beratBadan <= 250 &&
+             (data.bmiIndex is number && data.bmiIndex >= 0 && data.bmiIndex <= 100) &&
+             data.statusFit is string && data.statusFit.size() >= 1 && data.statusFit.size() <= 60 &&
+             isOptionalString(data, 'tekananDarah', 40) &&
+             isOptionalString(data, 'butaWarna', 60) &&
+             isOptionalString(data, 'catatanDokter', 600) &&
+             isOptionalString(data, 'evaluatorName', 150) &&
+             isOptionalString(data, 'checkedDate', 40);
+    }
+
+    function isValidCandidate(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.namaLengkap is string && data.namaLengkap.size() >= 1 && data.namaLengkap.size() <= 150 &&
+             data.beratBadan is int && data.beratBadan >= 0 && data.beratBadan <= 300 &&
+             isOptionalString(data, 'agama', 60) &&
+             isOptionalString(data, 'alamatLengkap', 500) &&
+             isOptionalString(data, 'alasanKaigofukushishi', 600) &&
+             isOptionalString(data, 'alasanKeJepang', 600) &&
+             isOptionalString(data, 'alasanMelamarBidang', 600) &&
+             isOptionalString(data, 'alergi', 200) &&
+             isOptionalString(data, 'bidangKerja', 120) &&
+             isOptionalString(data, 'bidangKerjaLainnya', 150) &&
+             isOptionalString(data, 'butaWarna', 60) &&
+             isOptionalString(data, 'cvRirekisho', 500);
+    }
+
+    function isValidHexColor(val) {
+      return val is string && val.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isValidAppThemeConfig(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 60 &&
+             data.tagline is string && data.tagline.size() >= 1 && data.tagline.size() <= 80 &&
+             isValidHexColor(data.primaryColor) &&
+             isValidHexColor(data.secondaryColor) &&
+             isValidHexColor(data.surfaceColor) &&
+             isOptionalString(data, 'logoLightUrl', 500) &&
+             isOptionalString(data, 'logoDarkUrl', 500) &&
+             isOptionalString(data, 'heroBannerUrl', 500) &&
+             isOptionalString(data, 'loginBgUrl', 500) &&
+             isOptionalString(data, 'announcementBannerUrl', 500) &&
+             isOptionalString(data, 'cardPlaceholderJobUrl', 500);
+    }
+
+    // ---------- User Profile & Isolated Subcollections ----------
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'email', 'displayName', 'activePortal', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'email', 'displayName', 'activePortal', 'createdAt', 'updatedAt']) &&
+                       isValidTimestampsOnCreate(incoming()) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       isValidTimestampsOnUpdate(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'activePortal', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Students subcollection
+      match /students/{studentId} {
+        allow get: if isOwner(userId) && isValidId(studentId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(studentId) &&
+                         incoming().keys().hasAll(['userId', 'namaLengkap', 'email', 'noHp', 'kategoriKandidat', 'statusPendaftaran', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'namaLengkap', 'namaPanggilan', 'email', 'noHp',
+                           'kategoriKandidat', 'statusPendaftaran', 'alamatDomisili', 'jenisKelamin',
+                           'golonganDarah', 'tempatLahir', 'tanggalLahir', 'namaAyah', 'pekerjaanAyah',
+                           'namaIbu', 'pekerjaanIbu', 'createdDate', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestampsOnCreate(incoming()) &&
+                         isValidStudent(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(studentId) &&
+                         isValidStudent(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'namaLengkap', 'namaPanggilan', 'email', 'noHp', 'kategoriKandidat',
+                           'statusPendaftaran', 'alamatDomisili', 'jenisKelamin', 'golonganDarah',
+                           'tempatLahir', 'tanggalLahir', 'namaAyah', 'pekerjaanAyah', 'namaIbu',
+                           'pekerjaanIbu', 'createdDate', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(studentId);
+      }
+
+      // Jobs subcollection
+      match /jobs/{jobId} {
+        allow get: if isOwner(userId) && isValidId(jobId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(jobId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'kodeJob', 'judulPekerjaan', 'kategoriTarget', 'perusahaanJepang',
+                           'lokasiPrefektur', 'gajiBulananYen', 'gajiEstimasiIdr', 'kuotaSiswa',
+                           'statusJob', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'kodeJob', 'judulPekerjaan', 'kategoriTarget', 'perusahaanJepang',
+                           'kumiaiRujukan', 'lokasiPrefektur', 'gajiBulananYen', 'gajiString',
+                           'gajiEstimasiIdr', 'persyaratanJLPT', 'deskripsiPekerjaan',
+                           'fasilitasAsrama', 'kuotaSiswa', 'statusJob', 'tskSumberJob',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestampsOnCreate(incoming()) &&
+                         isValidJob(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(jobId) &&
+                         isValidJob(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'kodeJob', 'judulPekerjaan', 'kategoriTarget', 'perusahaanJepang',
+                           'kumiaiRujukan', 'lokasiPrefektur', 'gajiBulananYen', 'gajiString',
+                           'gajiEstimasiIdr', 'persyaratanJLPT', 'deskripsiPekerjaan',
+                           'fasilitasAsrama', 'kuotaSiswa', 'statusJob', 'tskSumberJob', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(jobId);
+      }
+
+      // Job Applications subcollection
+      match /applications/{appId} {
+        allow get: if isOwner(userId) && isValidId(appId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(appId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'jobId', 'jobJudul', 'perusahaanJepang', 'siswaId',
+                           'namaSiswa', 'tanggalLamar', 'statusLamaran', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'jobId', 'jobJudul', 'perusahaanJepang', 'siswaId',
+                           'namaSiswa', 'emailSiswa', 'kategoriKandidat', 'tanggalLamar',
+                           'statusLamaran', 'namaMitra', 'rekomendasiMitra', 'jadwalInterview',
+                           'catatanPerusahaan', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestampsOnCreate(incoming()) &&
+                         isValidApplication(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(appId) &&
+                         isValidApplication(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'statusLamaran', 'jadwalInterview', 'catatanPerusahaan',
+                           'rekomendasiMitra', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(appId);
+      }
+
+      // Marketing Leads subcollection
+      match /leads/{leadId} {
+        allow get: if isOwner(userId) && isValidId(leadId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(leadId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'namaLengkap', 'noWhatsapp', 'email', 'kotaDomisili',
+                           'kategoriKandidat', 'bidangMinat', 'sumberLead', 'statusLead',
+                           'integratedToAdmin1', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'namaLengkap', 'namaPanggilan', 'noWhatsapp', 'email',
+                           'kotaDomisili', 'jenisKelamin', 'kategoriKandidat', 'bidangMinat',
+                           'sumberLead', 'statusLead', 'tahapFollowUp', 'catatanKonsultasi',
+                           'integratedToAdmin1', 'integratedStudentId', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestampsOnCreate(incoming()) &&
+                         isValidLead(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(leadId) &&
+                         isValidLead(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'namaLengkap', 'namaPanggilan', 'noWhatsapp', 'email', 'kotaDomisili',
+                           'jenisKelamin', 'kategoriKandidat', 'bidangMinat', 'sumberLead',
+                           'statusLead', 'tahapFollowUp', 'catatanKonsultasi',
+                           'integratedToAdmin1', 'integratedStudentId', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(leadId);
+      }
+
+      // Mitra Approval Submissions subcollection
+      match /submissions/{submissionId} {
+        allow get: if isOwner(userId) && isValidId(submissionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(submissionId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'submissionType', 'mitraId', 'mitraName', 'targetId',
+                           'targetTitle', 'submittedAt', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'submissionType', 'mitraId', 'mitraName', 'mitraEmail',
+                           'targetId', 'targetTitle', 'targetCategory', 'detailRingkas',
+                           'submittedAt', 'status', 'reviewedBy', 'catatanApproval',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestampsOnCreate(incoming()) &&
+                         isValidSubmission(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(submissionId) &&
+                         isValidSubmission(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'reviewedBy', 'catatanApproval', 'detailRingkas', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(submissionId);
+      }
+
+      // Medical Checkup Health Records subcollection
+      match /health_records/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(recordId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'siswaId', 'namaSiswa', 'tinggiBadan', 'beratBadan',
+                           'bmiIndex', 'statusFit', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'siswaId', 'namaSiswa', 'tinggiBadan', 'beratBadan',
+                           'bmiIndex', 'tekananDarah', 'butaWarna', 'statusFit',
+                           'catatanDokter', 'evaluatorName', 'checkedDate', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestampsOnCreate(incoming()) &&
+                         isValidHealthRecord(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(recordId) &&
+                         isValidHealthRecord(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'namaSiswa', 'tinggiBadan', 'beratBadan', 'bmiIndex', 'tekananDarah',
+                           'butaWarna', 'statusFit', 'catatanDokter', 'evaluatorName',
+                           'checkedDate', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+
+      // Candidates subcollection (11 requested fields)
+      match /candidates/{candidateId} {
+        allow get: if isOwner(userId) && isValidId(candidateId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(candidateId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'namaLengkap', 'beratBadan', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'namaLengkap', 'agama', 'alamatLengkap',
+                           'alasanKaigofukushishi', 'alasanKeJepang', 'alasanMelamarBidang',
+                           'alergi', 'beratBadan', 'bidangKerja', 'bidangKerjaLainnya',
+                           'butaWarna', 'cvRirekisho', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestampsOnCreate(incoming()) &&
+                         isValidCandidate(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(candidateId) &&
+                         isValidCandidate(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'namaLengkap', 'agama', 'alamatLengkap', 'alasanKaigofukushishi',
+                           'alasanKeJepang', 'alasanMelamarBidang', 'alergi', 'beratBadan',
+                           'bidangKerja', 'bidangKerjaLainnya', 'butaWarna', 'cvRirekisho',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(candidateId);
+      }
+
+      // Dynamic Brand & Appearance Studio configuration
+      match /app_theme_config/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(configId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'brandName', 'tagline',
+                           'primaryColor', 'secondaryColor', 'surfaceColor',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'brandName', 'tagline',
+                           'primaryColor', 'secondaryColor', 'surfaceColor',
+                           'logoLightUrl', 'logoDarkUrl', 'heroBannerUrl',
+                           'loginBgUrl', 'announcementBannerUrl', 'cardPlaceholderJobUrl',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestampsOnCreate(incoming()) &&
+                         isValidAppThemeConfig(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(configId) &&
+                         isValidAppThemeConfig(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         isValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'brandName', 'tagline', 'primaryColor', 'secondaryColor',
+                           'surfaceColor', 'logoLightUrl', 'logoDarkUrl', 'heroBannerUrl',
+                           'loginBgUrl', 'announcementBannerUrl', 'cardPlaceholderJobUrl',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(configId);
+      }
     }
   }
 }

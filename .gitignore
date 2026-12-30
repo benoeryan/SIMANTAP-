@@ -4,5 +4,9 @@ dist/
 coverage/
 .DS_Store
 *.log
+*-debug.log
+firestore-debug.log
+firebase-debug.log
 .env*
 !.env.example
+
