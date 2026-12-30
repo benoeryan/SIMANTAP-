@@ -1,12 +1,29 @@
+# Dependencies & builds
 node_modules/
 build/
 dist/
 coverage/
-.DS_Store
+.gradle/
+app/build/
+
+# Android / local configs & secrets
+local.properties
+app/google-services.json
+debug.keystore
+*.keystore
+*.jks
+*.apk
+*.aab
+
+# Env & logs
+.env*
+!.env.example
 *.log
 *-debug.log
 firestore-debug.log
 firebase-debug.log
-.env*
-!.env.example
+storage-debug.log
 
+# OS / IDE temp
+.DS_Store
+.idea/caches/

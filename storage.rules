@@ -1,19 +1,43 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-
-    // Branding & Appearance Studio Assets (logos, hero banners, login bg)
-    match /branding/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null
-                   && request.resource.size < 2 * 1024 * 1024
-                   && request.resource.contentType.matches('image/.*');
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    // Default catch-all for student documents & CV uploads
-    match /{allPaths=**} {
+    function isCoreSuperAdmin() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'hokageijefcorp@gmail.com',
+          'irsanijefcorp@gmail.com',
+          'benoeryan21@gmail.com'
+        ];
+    }
+
+    // Branding & Appearance Studio Assets (public read, core SuperAdmin write, < 2MB image)
+    match /branding/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isCoreSuperAdmin()
+                   && request.resource != null
+                   && request.resource.size < 2 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+      allow delete: if isCoreSuperAdmin();
+    }
+
+    // Student documents & CV uploads (authenticated access only, < 10MB)
+    match /documents/{siswaId}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn()
+                   && request.resource != null
+                   && request.resource.size < 10 * 1024 * 1024;
+      allow delete: if isCoreSuperAdmin();
+    }
+
+    // Default deny for all other paths
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }

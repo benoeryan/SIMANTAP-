@@ -1,14 +1,23 @@
 {
-  "firestore": [
-    {
-      "database": "ai-studio-android-simantap-1679a7ca-d451-4ede-ad96-b3eaec658951",
-      "rules": "firestore.rules"
-    }
-  ],
+  "firestore": {
+    "database": "(default)",
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
   "emulators": {
+    "auth": {
+      "host": "127.0.0.1",
+      "port": 9099
+    },
     "firestore": {
       "host": "127.0.0.1",
       "port": 8085
+    },
+    "storage": {
+      "host": "127.0.0.1",
+      "port": 9199
     },
     "ui": {
       "enabled": false
