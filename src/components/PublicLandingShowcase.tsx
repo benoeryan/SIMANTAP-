@@ -544,7 +544,7 @@ export const PublicLandingShowcase: React.FC<PublicLandingShowcaseProps> = ({ on
                       onClick={() => {
                         setAdminPortalCategoryMode('ADMIN_1_IJEF');
                         setSidebarOpen(false);
-                        navigate('/admin/login');
+                        navigate('/admin/login?portal=admin1');
                       }}
                       className="w-full text-left p-3 rounded-2xl bg-zinc-900 hover:bg-emerald-950/80 border border-zinc-800 hover:border-emerald-600 transition flex items-center justify-between cursor-pointer group"
                     >
@@ -565,7 +565,7 @@ export const PublicLandingShowcase: React.FC<PublicLandingShowcaseProps> = ({ on
                       onClick={() => {
                         setAdminPortalCategoryMode('ADMIN_2_CV_PORTAL');
                         setSidebarOpen(false);
-                        navigate('/admin/login');
+                        navigate('/admin/login?portal=admin2');
                       }}
                       className="w-full text-left p-3 rounded-2xl bg-zinc-900 hover:bg-purple-950/80 border border-zinc-800 hover:border-purple-600 transition flex items-center justify-between cursor-pointer group"
                     >
@@ -586,7 +586,7 @@ export const PublicLandingShowcase: React.FC<PublicLandingShowcaseProps> = ({ on
                       onClick={() => {
                         setAdminPortalCategoryMode('MARKETING_PORTAL');
                         setSidebarOpen(false);
-                        navigate('/admin/login');
+                        navigate('/admin/login?portal=marketing');
                       }}
                       className="w-full text-left p-3 rounded-2xl bg-zinc-900 hover:bg-orange-950/80 border border-zinc-800 hover:border-orange-600 transition flex items-center justify-between cursor-pointer group"
                     >

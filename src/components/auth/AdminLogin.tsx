@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import {
@@ -29,6 +29,19 @@ export const AdminLogin: React.FC = () => {
   const { setAdminPortalCategoryMode, adminPortalCategoryMode, setActiveTab, lang } = useApp();
   const isJa = lang === 'ja';
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const p = params.get('portal');
+    if (p === 'admin1') {
+      setAdminPortalCategoryMode('ADMIN_1_IJEF');
+    } else if (p === 'admin2') {
+      setAdminPortalCategoryMode('ADMIN_2_CV_PORTAL');
+    } else if (p === 'marketing') {
+      setAdminPortalCategoryMode('MARKETING_PORTAL');
+    }
+  }, [location.search]);
 
   const handleReturnToLandingPage = async () => {
     if (user) {
