@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+:root {
+  --color-primary: #DC2626;
+  --color-secondary: #0F172A;
+  --color-surface: #FFFFFF;
+}
+
+.bg-primary-dynamic {
+  background-color: var(--color-primary);
+}
+.text-primary-dynamic {
+  color: var(--color-primary);
+}
+.border-primary-dynamic {
+  border-color: var(--color-primary);
+}
+
 @layer base {
   body {
     background-color: #f8fafc;

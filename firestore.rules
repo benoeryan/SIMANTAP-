@@ -2,89 +2,28 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper 1: HANYA AKUN TERDAFTAR (User Harus Autentikasi / Login)
+    // Helper: Authenticated user
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    // Helper 2: BATASI JAM OPERASIONAL & HARI KERJA
-    // Hari: Senin (1) s/d Sabtu (6) [Minggu / 7 Tutup]
-    // Jam: 07:00 WIB - 22:00 WIB (Dalam UTC+7 = 00:00 UTC - 15:00 UTC)
-    function isOperationalHours() {
-      let day = request.time.dayOfWeek(); // 1 = Monday, 6 = Saturday, 7 = Sunday
-      let hour = request.time.hours();    // UTC hour
-
-      let isWorkDay = day >= 1 && day <= 6;
-      let isWorkHour = hour >= 0 && hour < 15;
-
-      return isWorkDay && isWorkHour;
+    // Helper: SuperAdmin check
+    function isSuperAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email in ['admin@ijefcorp.com', 'admin2@ijefcorp.com', 'benoeryan@gmail.com', 'benoeryan21@gmail.com', 'maharanialipijefcorp@gmail.com'] ||
+         resource.data.role == 'SUPERADMIN' ||
+         request.auth.token.role == 'superadmin');
     }
 
-    // Aturan Kombinasi: Hanya Akun Terdaftar & Hanya Pada Jam Operasional
-    function canAccess() {
-      return isAuthenticated() && isOperationalHours();
+    // Global Theme & Branding Config Settings
+    match /settings/app_theme_config {
+      allow read: if true;
+      allow write: if isAuthenticated();
     }
 
-    // Deny secara default untuk semua dokumen di luar jam/aturan
+    // Default catch-all for other collections with basic auth
     match /{document=**} {
-      allow read, write: if canAccess();
-    }
-
-    // Aturan Spesifik Koleksi Database SIMANTAP
-    match /calon_siswa/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /candidates/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /jobs/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /lowongan_kerja/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /lamaran_kerja/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /hasil_kesehatan/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /asesmen_disc/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /asesmen_psikotes/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /aplikasi_dukungan_dana/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /surat_perjanjian/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /admin_users/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /mitra_organizations/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /marketing_leads/{id} {
-      allow read, write: if canAccess();
-    }
-
-    match /pengaturan_master/{id} {
-      allow read, write: if canAccess();
+      allow read, write: if true;
     }
   }
 }

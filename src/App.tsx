@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { AppProvider } from './context/AppContext';
+import { ThemeProvider } from './context/ThemeProvider';
 import { CandidateLogin } from './components/auth/CandidateLogin';
 import { AdminLogin } from './components/auth/AdminLogin';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
@@ -61,63 +62,65 @@ export function App() {
     <AuthProvider>
       <LanguageProvider>
         <AppProvider>
-          <BrowserRouter>
-            <Routes>
-            {/* Public Auth Routes */}
-            <Route path="/login" element={<CandidateLogin />} />
-            <Route path="/login/siswa" element={<StudentLogin />} />
-            <Route path="/login/admin-siswa" element={<AdminSiswaLogin />} />
-            <Route path="/login/admin-doc" element={<AdminDocLogin />} />
-            <Route path="/login/marketing" element={<MarketingLogin />} />
-            <Route path="/login/mitra" element={<MitraLogin />} />
-            <Route path="/admin-login" element={<AdminLogin />} />
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/mitra-login" element={<MitraLogin />} />
-            <Route path="/mitra/login" element={<MitraLogin />} />
+          <ThemeProvider>
+            <BrowserRouter>
+              <Routes>
+              {/* Public Auth Routes */}
+              <Route path="/login" element={<CandidateLogin />} />
+              <Route path="/login/siswa" element={<StudentLogin />} />
+              <Route path="/login/admin-siswa" element={<AdminSiswaLogin />} />
+              <Route path="/login/admin-doc" element={<AdminDocLogin />} />
+              <Route path="/login/marketing" element={<MarketingLogin />} />
+              <Route path="/login/mitra" element={<MitraLogin />} />
+              <Route path="/admin-login" element={<AdminLogin />} />
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/mitra-login" element={<MitraLogin />} />
+              <Route path="/mitra/login" element={<MitraLogin />} />
 
-            {/* Candidate Protected Route - Strictly Clean StudentLayout ONLY */}
-            <Route
-              path="/portal-siswa"
-              element={
-                <ProtectedRoute allowedRoles={['siswa']}>
-                  <StudentLayout />
-                </ProtectedRoute>
-              }
-            />
+              {/* Candidate Protected Route - Strictly Clean StudentLayout ONLY */}
+              <Route
+                path="/portal-siswa"
+                element={
+                  <ProtectedRoute allowedRoles={['siswa']}>
+                    <StudentLayout />
+                  </ProtectedRoute>
+                }
+              />
 
-            {/* Partner / Mitra Protected Route */}
-            <Route
-              path="/portal-mitra"
-              element={
-                <ProtectedRoute allowedRoles={['mitra', 'admin', 'marketing']}>
-                  <MitraPortalLayout />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/mitra"
-              element={<Navigate to="/portal-mitra" replace />}
-            />
+              {/* Partner / Mitra Protected Route */}
+              <Route
+                path="/portal-mitra"
+                element={
+                  <ProtectedRoute allowedRoles={['mitra', 'admin', 'marketing']}>
+                    <MitraPortalLayout />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/mitra"
+                element={<Navigate to="/portal-mitra" replace />}
+              />
 
-            {/* Admin Back-Office Protected Route - AdminLayout ONLY */}
-            <Route
-              path="/admin/dashboard"
-              element={
-                <ProtectedRoute allowedRoles={['admin', 'marketing']}>
-                  <AdminLayout />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin"
-              element={<Navigate to="/admin/dashboard" replace />}
-            />
+              {/* Admin Back-Office Protected Route - AdminLayout ONLY */}
+              <Route
+                path="/admin/dashboard"
+                element={
+                  <ProtectedRoute allowedRoles={['admin', 'marketing']}>
+                    <AdminLayout />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={<Navigate to="/admin/dashboard" replace />}
+              />
 
-            {/* Default Catch-all & Root Redirect */}
-            <Route path="/" element={<RootRedirect />} />
-            <Route path="*" element={<RootRedirect />} />
-          </Routes>
-        </BrowserRouter>
+              {/* Default Catch-all & Root Redirect */}
+              <Route path="/" element={<RootRedirect />} />
+              <Route path="*" element={<RootRedirect />} />
+            </Routes>
+          </BrowserRouter>
+        </ThemeProvider>
       </AppProvider>
     </LanguageProvider>
   </AuthProvider>
