@@ -6,11 +6,14 @@ import { AdminUser } from '../types';
  */
 export const SUPER_ADMIN_IDENTIFIERS = [
   'admin@ijefcorp.com',
+  'admin2@ijefcorp.com',
   'benoeryan@gmail.com',
   'benoeryan21@gmail.com',
   'maharanialipijefcorp@gmail.com',
+  'irsanijefcorp@gmail.com',
   'hokage',
-  'admin'
+  'admin',
+  'admin2'
 ];
 
 /**
