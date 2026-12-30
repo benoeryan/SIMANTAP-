@@ -4531,18 +4531,18 @@ export const Admin2CVPortalView: React.FC = () => {
 
           {/* DASHBOARD STATISTIK REMOVED AS REQUESTED */}
 
-          {/* Ringkasan Pembiayaan & Dana Talang Widget */}
-          <div className="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 text-white p-5 rounded-2xl border border-emerald-800/50 shadow-md space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center space-x-2.5">
-                <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+          {/* Ringkasan Pembiayaan & Dana Talang Widget - Clean Light Theme */}
+          <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div className="flex items-center space-x-3">
+                <div className="p-2.5 bg-red-50 text-red-600 rounded-2xl border border-red-100">
                   <Coins className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-red-600">
                     {lang === 'ja' ? '生徒・管理書類 融資統合センター' : 'Pusat Integrasi Dana Talang Admin Siswa & Admin Doc'}
                   </span>
-                  <h3 className="text-sm sm:text-base font-black tracking-tight">
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
                     {lang === 'ja' ? '候補者費用支援・つなぎ資金ステータス概要' : 'Ringkasan Status Pembiayaan & Dana Talang Candidate'}
                   </h3>
                 </div>
@@ -4553,56 +4553,56 @@ export const Admin2CVPortalView: React.FC = () => {
                 onClick={() => {
                   setActiveTab('settings');
                 }}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center space-x-1.5 cursor-pointer self-start sm:self-auto"
+                className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center space-x-1.5 cursor-pointer self-start sm:self-auto shadow-sm"
               >
-                <Calculator className="w-3.5 h-3.5" />
+                <Calculator className="w-3.5 h-3.5 text-red-400" />
                 <span>{lang === 'ja' ? 'パラメータ設定' : 'Pengaturan Parameter'}</span>
               </button>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs pt-1">
-              <div className="bg-white/5 border border-white/10 rounded-xl p-3">
-                <span className="text-[10px] text-slate-300 font-bold block uppercase">
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 shadow-2xs">
+                <span className="text-[10px] text-slate-500 font-bold block uppercase">
                   {lang === 'ja' ? '総申請数' : 'Total Permohonan'}
                 </span>
-                <span className="text-base font-black text-white font-mono mt-0.5 block">
+                <span className="text-lg font-black text-slate-900 font-mono mt-0.5 block">
                   {Object.keys(financingRecords).length} {lang === 'ja' ? '名' : 'Candidates'}
                 </span>
               </div>
 
-              <div className="bg-white/5 border border-amber-500/30 rounded-xl p-3 bg-amber-950/20">
-                <span className="text-[10px] text-amber-300 font-bold block uppercase">
+              <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 shadow-2xs">
+                <span className="text-[10px] text-amber-800 font-bold block uppercase">
                   {lang === 'ja' ? '1. 生徒・申請者' : '1. Siswa/Pemohon'}
                 </span>
-                <span className="text-base font-black text-amber-400 font-mono mt-0.5 block">
-                  {(Object.values(financingRecords) as AplikasiDukunganDana[]).filter(f => f.statusPersetujuan === 'PENGAJUAN').length} {lang === 'ja' ? '管理者確認待ち' : 'Pending Admin'}
+                <span className="text-lg font-black text-amber-900 font-mono mt-0.5 block">
+                  {(Object.values(financingRecords) as AplikasiDukunganDana[]).filter(f => f.statusPersetujuan === 'PENGAJUAN').length}
                 </span>
               </div>
 
-              <div className="bg-white/5 border border-blue-500/30 rounded-xl p-3 bg-blue-950/20">
-                <span className="text-[10px] text-blue-300 font-bold block uppercase">
+              <div className="bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5 shadow-2xs">
+                <span className="text-[10px] text-blue-800 font-bold block uppercase">
                   {lang === 'ja' ? '2. 管理者検証' : '2. Verifikasi Admin'}
                 </span>
-                <span className="text-base font-black text-blue-400 font-mono mt-0.5 block">
-                  {(Object.values(financingRecords) as AplikasiDukunganDana[]).filter(f => f.statusPersetujuan === 'VERIFIKASI_ADMIN').length} {lang === 'ja' ? 'マネージャー確認待ち' : 'Pending Manager'}
+                <span className="text-lg font-black text-blue-900 font-mono mt-0.5 block">
+                  {(Object.values(financingRecords) as AplikasiDukunganDana[]).filter(f => f.statusPersetujuan === 'VERIFIKASI_ADMIN').length}
                 </span>
               </div>
 
-              <div className="bg-white/5 border border-purple-500/30 rounded-xl p-3 bg-purple-950/20">
-                <span className="text-[10px] text-purple-300 font-bold block uppercase">
+              <div className="bg-purple-50/70 border border-purple-200 rounded-2xl p-3.5 shadow-2xs">
+                <span className="text-[10px] text-purple-800 font-bold block uppercase">
                   {lang === 'ja' ? '3. 統括マネージャー' : '3. User Manager'}
                 </span>
-                <span className="text-base font-black text-purple-400 font-mono mt-0.5 block">
-                  {(Object.values(financingRecords) as AplikasiDukunganDana[]).filter(f => f.statusPersetujuan === 'APPROVAL_MANAGER').length} {lang === 'ja' ? 'GM承認待ち' : 'Pending GM'}
+                <span className="text-lg font-black text-purple-900 font-mono mt-0.5 block">
+                  {(Object.values(financingRecords) as AplikasiDukunganDana[]).filter(f => f.statusPersetujuan === 'APPROVAL_MANAGER').length}
                 </span>
               </div>
 
-              <div className="bg-white/5 border border-emerald-500/30 rounded-xl p-3 bg-emerald-950/20 col-span-2 sm:col-span-1">
-                <span className="text-[10px] text-emerald-300 font-bold block uppercase">
+              <div className="bg-emerald-50/80 border border-emerald-300 rounded-2xl p-3.5 shadow-2xs col-span-2 sm:col-span-1">
+                <span className="text-[10px] text-emerald-800 font-bold block uppercase">
                   {lang === 'ja' ? '4. GM承認済 (最終)' : '4. GM Disetujui (Final)'}
                 </span>
-                <span className="text-base font-black text-emerald-400 font-mono mt-0.5 block">
-                  {(Object.values(financingRecords) as AplikasiDukunganDana[]).filter(f => f.statusPersetujuan === 'DISETUJUI').length} {lang === 'ja' ? '承認完了' : 'Approved'}
+                <span className="text-lg font-black text-emerald-900 font-mono mt-0.5 block">
+                  {(Object.values(financingRecords) as AplikasiDukunganDana[]).filter(f => f.statusPersetujuan === 'DISETUJUI').length}
                 </span>
               </div>
             </div>
